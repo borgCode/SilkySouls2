@@ -407,11 +407,11 @@
 
 
         public static readonly Pattern DisableTargetAi = new(
-            [0x7F, 0x59, 0x48, 0x8D],
-            "xxxx",
+            [0x48, 0x8B, 0xD7, 0x48, 0x8B, 0xCB, 0xFF, 0x50, 0x38, 0x48, 0x8B, 0x5B, 0x10, 0x48, 0x85, 0xDB],
+            "xxxxxxxxxxxxxxxx",
             0,
             AddressingMode.Absolute,
-            anchorOffset: 0
+            anchorOffset: 11
         );
 
         public static readonly Pattern SetSharedFlag = new(
@@ -637,11 +637,15 @@
         );
 
         public static readonly Pattern CurrentItemQuantityCheck = new(
-            [0x48, 0x98, 0x8B, 0x8C, 0x82, 0xCC, 0x52],
-            "xxxxxxx",
-            -0x4D,
+            [
+                0x83, 0xF8, 0x07, 0x0F, 0x87, 0xBF, 0x00, 0x00, 0x00, 0x48, 0x8D, 0x15, 0x00, 0x00, 0x00, 0x00, 0x48,
+                0x98, 0x8B, 0x8C, 0x82
+            ],
+            "xxxxxxxxxxxx????xxxxx",
+            -0x3D,
             AddressingMode.Absolute,
-            anchorOffset: 4
+            anchorOffset: 4,
+            occurrenceIndex: 1
         );
 
         public static readonly Pattern ItemGive = new(
@@ -663,11 +667,16 @@
         );
 
         public static readonly Pattern ShowItemDialog = new(
-            [0x48, 0x8B, 0x89, 0xD8, 0x00, 0x00, 0x00, 0x48, 0x85, 0xC9, 0x0F, 0x85, 0x20],
-            "xxxxxxxxxxxxx",
-            0,
-            AddressingMode.Absolute,
-            anchorOffset: 2
+            [
+                0x40, 0x84, 0xF6, 0x75, 0x06, 0x41, 0xB9, 0x02, 0x00, 0x00, 0x00, 0xE8, 0x00, 0x00, 0x00, 0x00, 0x48,
+                0x8D, 0x54, 0x24, 0x20, 0x48, 0x8B, 0xCF, 0xE8, 0x00, 0x00, 0x00, 0x00
+            ],
+            "xxxxxxxxxxxx????xxxxxxxxx????",
+            24,
+            AddressingMode.Relative,
+            1,
+            5,
+            anchorOffset: 5
         );
 
         public static readonly Pattern GetEyePosition = new(

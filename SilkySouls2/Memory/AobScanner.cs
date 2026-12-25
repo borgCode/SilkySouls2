@@ -574,6 +574,6 @@ namespace SilkySouls2.Memory
                     $"[AobScanner]   {ppm,8:F1}  {estCount,8}  0x{b0:X2} 0x{b1:X2}  {req.AnchorOffset,3}   {req.Name}");
             }
         }
-    }
 #endif
+    }
 }

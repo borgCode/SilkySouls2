@@ -144,7 +144,7 @@
         public static readonly Pattern NegativeLevel = new(
             [0x84, 0xC0, 0x0F, 0x84, 0xAA, 0x00, 0x00, 0x00, 0x8B, 0x0B],
             "xxxxxxxxxx",
-            -0x2,
+            0x2,
             AddressingMode.Absolute,
             anchorOffset: 3
         );

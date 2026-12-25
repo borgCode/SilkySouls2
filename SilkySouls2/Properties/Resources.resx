@@ -4033,21 +4033,29 @@ ff d0                   call   eax
 c3                      ret</value>
   </data>
   <data name="NoShadedFogCamFilter64" xml:space="preserve">
-    <value>50                      push   rax
-48 8b 44 24 60          mov    rax,QWORD PTR [rsp+0x60]
-81 78 10 00 00 20 0a    cmp    DWORD PTR [rax+0x10],0xa200000
-75 17                   jne    26 &lt;normal&gt;
-83 7c 24 78 09          cmp    DWORD PTR [rsp+0x78],0x9
-75 10                   jne    26 &lt;normal&gt;
-83 bc 24 80 00 00 00    cmp    DWORD PTR [rsp+0x80],0x1
-01 
-75 06                   jne    26 &lt;normal&gt;
-58                      pop    rax
-e9 00 00 00 00          jmp    26 &lt;normal&gt;
+    <value>81 3d 00 00 00 00 00    cmp    DWORD PTR [rip+0x0],0xa200000        # a &lt;_main+0xa&gt;
+00 20 0a 
+75 12                   jne    1e &lt;normal&gt;
+83 7c 24 70 09          cmp    DWORD PTR [rsp+0x70],0x9
+75 0b                   jne    1e &lt;normal&gt;
+83 7c 24 78 01          cmp    DWORD PTR [rsp+0x78],0x1
+0f 84 00 00 00 00       je     1e &lt;normal&gt;
 
-000000000026 &lt;normal&gt;:
-58                      pop    rax
+000000000000001e &lt;normal&gt;:
 44 8b 44 24 78          mov    r8d,DWORD PTR [rsp+0x78]
-e9 00 00 00 00          jmp    31 &lt;normal+0xb&gt;</value>
+e9 00 00 00 00          jmp    28 &lt;normal+0xa&gt;</value>
+  </data>
+  <data name="NoShadedFogCamFilter32" xml:space="preserve">
+    <value>81 3d 00 00 00 00 00    cmp    DWORD PTR ds:0x0,0xa200000
+00 20 0a 
+75 10                   jne    1c &lt;normal&gt;
+83 7d fc 09             cmp    DWORD PTR [ebp-0x4],0x9
+75 0a                   jne    1c &lt;normal&gt;
+83 7d 0c 01             cmp    DWORD PTR [ebp+0xc],0x1
+0f 84 fc ff ff ff       je     18 &lt;_main+0x18&gt;
+
+0000001c &lt;normal&gt;:
+f3 0f 10 45 10          movss  xmm0,DWORD PTR [ebp+0x10]
+e9 fc ff ff ff          jmp    22 &lt;normal+0x6&gt;</value>
   </data>
 </root>

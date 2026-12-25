@@ -11,14 +11,14 @@ namespace SilkySouls2.Memory
 
             public static int AiManager => PatchManager.Current.PatchVersion switch
             {
-                // Vanilla1_0_11 or Vanilla1_0_12 => 0x44,
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x20,
                 Scholar1_0_2 or Scholar1_0_3 => 0x28,
                 _ => 0x0
             };
             
             public static int MapManager => PatchManager.Current.PatchVersion switch
             {
-                // Vanilla1_0_11 or Vanilla1_0_12 => 0x44,
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x28,
                 Scholar1_0_2 or Scholar1_0_3 => 0x38,
                 _ => 0x0
             };
@@ -107,7 +107,7 @@ namespace SilkySouls2.Memory
             {
                 public static int ChrAiHead => PatchManager.Current.PatchVersion switch
                 {
-                    // Vanilla1_0_11 or Vanilla1_0_12 => 0x10,
+                    Vanilla1_0_11 or Vanilla1_0_12 => 0x14,
                     Scholar1_0_2 or Scholar1_0_3 => 0x10,
                     _ => 0x0
                 };
@@ -116,14 +116,14 @@ namespace SilkySouls2.Memory
                 {
                     public static int Next => PatchManager.Current.PatchVersion switch
                     {
-                        // Vanilla1_0_11 or Vanilla1_0_12 => 0x10,
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x8,
                         Scholar1_0_2 or Scholar1_0_3 => 0x10,
                         _ => 0x0
                     };
                     
                     public static int CharacterCtrl => PatchManager.Current.PatchVersion switch
                     {
-                        // Vanilla1_0_11 or Vanilla1_0_12 => 0x10,
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x1C,
                         Scholar1_0_2 or Scholar1_0_3 => 0x38,
                         _ => 0x0
                     };
@@ -146,7 +146,13 @@ namespace SilkySouls2.Memory
             public static class MapManagerOffsets
             {
                 public static readonly int[] MapAreaCtrlOwnerBase = [0x8, 0x38];
-                public static readonly int[] FilterControllerFilterRequests = [0x1C0, 0xB0, 0x10];
+
+                public static int[] FilterControllerFilterRequests => PatchManager.Current.PatchVersion switch
+                {
+                    Vanilla1_0_11 or Vanilla1_0_12 => [0xE0, 0x64, 0x8],
+                    Scholar1_0_2 or Scholar1_0_3 => [0x1C0, 0xB0, 0x10],
+                    _ => []
+                };
             }
 
             public static class EventManagerOffsets
@@ -1671,6 +1677,7 @@ namespace SilkySouls2.Memory
             
             Hooks.NoShadedFogCamFilter = baseAddr + PatchManager.Current.PatchVersion switch
             {
+                Vanilla1_0_11 or Vanilla1_0_12 => 0xECE2C,
                 Scholar1_0_2 => 0x18181,
                 Scholar1_0_3 => 0x181B1,
                 _ => 0

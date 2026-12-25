@@ -297,6 +297,16 @@
                                 </MultiBinding>
                             </Button.IsEnabled>
                         </Button>
+                        <Button Content="Move Flexile Ship"
+                                Command="{Binding MoveFlexileShipCommand}"
+                                Margin="2">
+                            <Button.IsEnabled>
+                                <MultiBinding Converter="{StaticResource BooleanAndConverter}">
+                                    <Binding Path="AreOptionsEnabled" />
+                                    <Binding Path="IsAreaWharf" />
+                                </MultiBinding>
+                            </Button.IsEnabled>
+                        </Button>
                     </UniformGrid>
                 </Grid>
             </StackPanel>

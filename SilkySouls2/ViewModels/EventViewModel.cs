@@ -50,6 +50,7 @@ namespace SilkySouls2.ViewModels
             ActivateBrumeCommand = new DelegateCommand(ActivateBrume);
             OpenGargsDoorCommand = new DelegateCommand(OpenGargsDoor);
             LightSinnerFiresCommand = new DelegateCommand(LightSinner);
+            MoveFlexileShipCommand = new DelegateCommand(MoveFlexileShip);
         }
 
         #region Commands
@@ -72,6 +73,7 @@ namespace SilkySouls2.ViewModels
         public ICommand ActivateBrumeCommand { get; set; }
         public ICommand OpenGargsDoorCommand { get; set; }
         public ICommand LightSinnerFiresCommand { get; set; }
+        public ICommand MoveFlexileShipCommand { get; set; }
 
         #endregion
 
@@ -91,6 +93,14 @@ namespace SilkySouls2.ViewModels
         {
             get => _isAreaBastille;
             set => SetProperty(ref _isAreaBastille, value);
+        }
+
+        private bool _isAreaWharf;
+
+        public bool IsAreaWharf
+        {
+            get => _isAreaWharf;
+            set => SetProperty(ref _isAreaWharf, value);
         }
 
         private bool _isSnowstormDisabled;
@@ -235,6 +245,7 @@ namespace SilkySouls2.ViewModels
         private void OnAreaChanged(object[] objects)
         {
             IsAreaBastille = (int)objects[0] == Area.Bastille.MapId;
+            IsAreaWharf = (int)objects[0] == Area.Wharf.MapId;
         }
 
         private void SetEvent()

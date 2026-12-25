@@ -90,6 +90,7 @@ public enum AsmScript
     NoShadedFogClose32,
     NoShadedFogFar32,
     NoShadedFogCam32,
+    NoShadedFogCamFilter32,
     NewGameDetect32,
     TrySetReminder32,
     OpenMenu32,

@@ -233,6 +233,7 @@ namespace SilkySouls2.Memory
             Queue(nameof(Patterns32.LightGutter), Patterns32.LightGutter, addr => Offsets.Hooks.LightGutter = addr);
             Queue(nameof(Patterns32.NoShadedFogFar), Patterns32.NoShadedFogFar, addr => Offsets.Hooks.NoShadedFogFar = addr);
             Queue(nameof(Patterns32.NoShadedFogCam), Patterns32.NoShadedFogCam, addr => Offsets.Hooks.NoShadedFogCam = addr);
+            Queue(nameof(Patterns32.NoShadedFogCamFilter), Patterns32.NoShadedFogCamFilter, addr => Offsets.Hooks.NoShadedFogCamFilter = addr);
             Queue(nameof(Patterns32.NewGameDetect), Patterns32.NewGameDetect, addr => Offsets.Hooks.NewGameDetect = addr);
             Queue(nameof(Patterns32.LoadingItemName), Patterns32.LoadingItemName, addr => Offsets.Hooks.LoadingItemName = addr);
             Queue(nameof(Patterns32.PreAiEzState), Patterns32.PreAiEzState, addr => Offsets.Hooks.PreAiEzState = addr);

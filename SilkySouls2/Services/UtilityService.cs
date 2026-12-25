@@ -743,7 +743,7 @@ namespace SilkySouls2.Services
             }
 
             if (PatchManager.IsScholar()) InstallNoFog64(closeFogCode, farFogCode, fogCamCode, fogCamFilterCode);
-            else InstallNoFog32(closeFogCode, farFogCode, fogCamCode);
+            else InstallNoFog32(closeFogCode, farFogCode, fogCamCode, fogCamFilterCode);
 
             if (memoryService.Read<int>(MapId) == Area.ShadedWoods.MapId)
             {
@@ -800,15 +800,16 @@ namespace SilkySouls2.Services
             hookLoc = Hooks.NoShadedFogCamFilter;
             bytes = AsmLoader.GetAsmBytes(AsmScript.NoShadedFogCamFilter64);
             AsmHelper.WriteRelativeOffsets(bytes, [
-                (fogCamFilterCode + 0x21, hookLoc + 21, 5, 0x21 + 1),
-                (fogCamFilterCode + 0x2C, hookLoc + 5, 5, 0x2C + 1)
+                (fogCamFilterCode, MapId, 10, 0x0 + 2),
+                (fogCamFilterCode + 0x18, hookLoc + 0x15, 6, 0x18 + 2),
+                (fogCamFilterCode + 0x23, hookLoc + 0x5, 5, 0x23 + 1)
             ]);
 
             memoryService.WriteBytes(fogCamFilterCode, bytes);
             hookManager.InstallHook(fogCamFilterCode, hookLoc, [0x44, 0x8B, 0x44, 0x24, 0x78]);
         }
 
-        private void InstallNoFog32(nint closeFogCode, nint farFogCode, nint fogCamCode)
+        private void InstallNoFog32(nint closeFogCode, nint farFogCode, nint fogCamCode, nint fogCamFilterCode)
         {
             var hookLoc = Hooks.NoShadedFogClose;
             var codeBytes = AsmLoader.GetAsmBytes(AsmScript.NoShadedFogClose32);
@@ -840,6 +841,18 @@ namespace SilkySouls2.Services
 
             memoryService.WriteBytes(fogCamCode, codeBytes);
             hookManager.InstallHook(fogCamCode, hookLoc, [0x89, 0x4D, 0xE4, 0x31, 0xC9]);
+
+
+            hookLoc = Hooks.NoShadedFogCamFilter;
+            codeBytes = AsmLoader.GetAsmBytes(AsmScript.NoShadedFogCamFilter32);
+            AsmHelper.WriteAbsoluteAddress32(codeBytes, MapId, 0x0 + 2);
+            AsmHelper.WriteRelativeOffsets(codeBytes, [
+                (fogCamFilterCode + 0x16, hookLoc + 0x1B, 6, 0x16 + 2),
+                (fogCamFilterCode + 0x21, hookLoc + 0x5, 5, 0x21 + 1)
+            ]);
+
+            memoryService.WriteBytes(fogCamFilterCode, codeBytes);
+            hookManager.InstallHook(fogCamFilterCode, hookLoc, [0xF3, 0x0F, 0x10, 0x45, 0x10]);
         }
     }
 }

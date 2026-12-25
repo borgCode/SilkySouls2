@@ -208,7 +208,6 @@
         <Compile Include="Utilities\MsgBox.cs" />
         <Compile Include="Utilities\MatrixMath.cs" />
         <Compile Include="Utilities\UpDownHelper.cs" />
-        <Compile Include="Utilities\VersionManager.cs" />
         <Compile Include="Utilities\SettingsManager.cs" />
         <Compile Include="Utilities\User32.cs" />
         <Compile Include="Utilities\VersionChecker.cs" />

@@ -1,9 +1,7 @@
 ﻿// 
 
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using SilkySouls2.Interfaces;
 using SilkySouls2.Utilities;
 
@@ -33,40 +31,40 @@ namespace SilkySouls2.Memory
     {
         public static GameVersionInfo Current { get; private set; }
 
-        private static readonly Dictionary<long, GameVersionInfo> VersionMap = new()
-        {
-            { 32340760, new GameVersionInfo { Edition = GameEdition.Vanilla, PatchVersion = Patch.Vanilla1_0_11 } },
-            { 29588960, new GameVersionInfo { Edition = GameEdition.Vanilla, PatchVersion = Patch.Vanilla1_0_12 } },
-            { 31605096, new GameVersionInfo { Edition = GameEdition.Scholar, PatchVersion = Patch.Scholar1_0_2 } },
-            { 28200992, new GameVersionInfo { Edition = GameEdition.Scholar, PatchVersion = Patch.Scholar1_0_3 } }
-        };
-        
         public static bool IsScholar() => Current?.Edition == GameEdition.Scholar;
 
         public static bool IsInitialized { get; set; }
 
         public static bool TryDetectVersion(IMemoryService memoryService)
         {
+            var isScholar = !memoryService.IsWow64;
+            Current = CreateVersionInfo(isScholar, isScholar ? Patch.Scholar1_0_3 : Patch.Vanilla1_0_12);
+
             try
             {
-                
-                var module = memoryService.TargetProcess.MainModule;
+                var module = memoryService.TargetProcess?.MainModule;
                 if (module == null) return false;
-        
-                var fileInfo = new FileInfo(module.FileName);
-                var fileSize = fileInfo.Length;
-        
-                Console.WriteLine($"FileVersion: {module.FileVersionInfo.FileVersion}");
-                Console.WriteLine($"FileSize: {fileSize}");
 
-                if (!VersionMap.TryGetValue(fileSize, out var version))
+                var fileVersion = module.FileVersionInfo.FileVersion;
+                Patch? patch = (isScholar, fileVersion) switch
                 {
-                    ShowSelectGameVersionDialog();
+                    (false, "1,0,11,0") => Patch.Vanilla1_0_11,
+                    (false, "1,0,12,0") => Patch.Vanilla1_0_12,
+                    (true, "1,0,2,0") => Patch.Scholar1_0_2,
+                    (true, "1,0,3,0") => Patch.Scholar1_0_3,
+                    _ => null
+                };
+
+                DebugLog.Log($"Edition: {Current.Edition}, FileVersion: {fileVersion}, " +
+                             $"Patch: {patch?.ToString() ?? "Unknown (using AOB fallback)"}");
+
+                if (patch == null)
+                {
+                    IsInitialized = true;
                     return false;
                 }
-        
-                Current = version;
-        
+
+                Current = CreateVersionInfo(isScholar, patch.Value);
                 IsInitialized = Offsets.InitializeStatics(memoryService.BaseAddress);
                 return IsInitialized;
             }
@@ -81,22 +79,10 @@ namespace SilkySouls2.Memory
             }
         }
 
-        private static void ShowSelectGameVersionDialog()
+        private static GameVersionInfo CreateVersionInfo(bool isScholar, Patch patch) => new()
         {
-            var choice = MsgBox.ShowChoice(
-                "This Dark Souls II version was not recognized.\n\n" +
-                "Select the game edition:",
-                "Unknown Game Version",
-                "Scholar",
-                "Vanilla");
-
-            Current = choice == "Scholar"
-                ? new GameVersionInfo { Edition = GameEdition.Scholar, PatchVersion = Patch.Scholar1_0_3 }
-                : new GameVersionInfo { Edition = GameEdition.Vanilla, PatchVersion = Patch.Vanilla1_0_12 };
-
-            IsInitialized = true;
-        }
+            Edition = isScholar ? GameEdition.Scholar : GameEdition.Vanilla,
+            PatchVersion = patch
+        };
     }
-    
-  
 }

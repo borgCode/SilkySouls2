@@ -13,6 +13,7 @@ namespace SilkySouls2.Interfaces
         public Process? TargetProcess { get; }
         public nint BaseAddress { get; }
         public int ModuleMemorySize { get; }
+        public bool IsWow64 { get; }
 
         T Read<T>(nint addr) where T : unmanaged;
         T[] ReadArray<T>(nint addr, int count) where T : unmanaged;

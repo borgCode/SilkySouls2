@@ -17,6 +17,7 @@ namespace SilkySouls2.Services
         public IntPtr ProcessHandle { get; private set; } = IntPtr.Zero;
         public nint BaseAddress { get; private set; }
         public int ModuleMemorySize { get; private set; }
+        public bool IsWow64 { get; private set; }
 
         private const int ProcessVmRead = 0x0010;
         private const int ProcessVmWrite = 0x0020;
@@ -69,6 +70,8 @@ namespace SilkySouls2.Services
                 }
                 else
                 {
+                    IsWow64 = Kernel32.IsWow64Process(ProcessHandle, out var isWow64) && isWow64;
+
                     if (TargetProcess.MainModule != null)
                     {
                         BaseAddress = TargetProcess.MainModule.BaseAddress;

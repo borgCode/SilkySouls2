@@ -16,5 +16,6 @@
         EventLeash = 11,
         EventOther = 12,
         Objects = 13,
+        AiRoute = 14,
     }
 }

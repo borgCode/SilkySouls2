@@ -280,6 +280,18 @@ namespace SilkySouls2.ViewModels
             }
         }
 
+        private bool _isDrawAiRouteEnabled;
+
+        public bool IsDrawAiRouteEnabled
+        {
+            get => _isDrawAiRouteEnabled;
+            set
+            {
+                if (!SetProperty(ref _isDrawAiRouteEnabled, value)) return;
+                _utilityService.ToggleDrawAiRoute(_isDrawAiRouteEnabled);
+            }
+        }
+
         private bool _isHideCharactersEnabled;
 
         public bool IsHideCharactersEnabled
@@ -602,6 +614,7 @@ namespace SilkySouls2.ViewModels
             if (IsDrawKillboxEnabled) _utilityService.ToggleDrawKillbox(true);
             if (IsDrawRagdollsEnabled) _utilityService.ToggleRagdoll(true);
             if (IsSeeThroughWallsEnabled) _utilityService.ToggleRagdollEsp(true);
+            if (IsDrawAiRouteEnabled) _utilityService.ToggleDrawAiRoute(true);
         }
 
         private void OnGameDetached()

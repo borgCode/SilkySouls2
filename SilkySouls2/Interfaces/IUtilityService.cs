@@ -28,6 +28,7 @@ namespace SilkySouls2.Interfaces
         void ToggleDrawKillbox(bool isDrawKillboxEnabled);
         void ToggleColWireframe(bool isColWireframeEnabled);
         void ToggleDrawObj(bool isDrawObjEnabled);
+        void ToggleDrawAiRoute(bool isDrawAiRouteEnabled);
         void ToggleSnowstormHook(bool isSnowstormDisabled);
         void ToggleMemoryTimer(bool isMemoryTimerDisabled);
         void ToggleIvorySkip(bool isIvorySkipEnabled);

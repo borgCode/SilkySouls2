@@ -306,6 +306,11 @@
                               IsChecked="{Binding IsDrawObjEnabled}"
                               Grid.Column="2" Grid.Row="5"
                               Margin="0,2,0,2" />
+
+                    <CheckBox Content="Draw AI Routes"
+                              IsChecked="{Binding IsDrawAiRouteEnabled}"
+                              Grid.Column="2" Grid.Row="6"
+                              Margin="0,2" />
                 </Grid>
             </StackPanel>
         </Border>

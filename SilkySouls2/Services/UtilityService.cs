@@ -519,6 +519,9 @@ namespace SilkySouls2.Services
         public void ToggleDrawObj(bool isDrawObjEnabled) =>
             dllManager.ToggleRender(DrawType.Objects, isDrawObjEnabled);
 
+        public void ToggleDrawAiRoute(bool isDrawAiRouteEnabled) =>
+            dllManager.ToggleRender(DrawType.AiRoute, isDrawAiRouteEnabled);
+
         public void ToggleSnowstormHook(bool isSnowstormDisabled)
         {
             var code = CustomCodeOffsets.Base + CustomCodeOffsets.Snowstorm;

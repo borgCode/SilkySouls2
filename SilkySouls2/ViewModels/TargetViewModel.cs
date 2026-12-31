@@ -1,9 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Windows.Input;
-using System.Windows.Threading;
 using SilkySouls2.Core;
 using SilkySouls2.enums;
 using SilkySouls2.Interfaces;
+using SilkySouls2.Models;
 using SilkySouls2.Services;
 using SilkySouls2.Utilities;
 using SilkySouls2.Views;
@@ -91,6 +92,8 @@ namespace SilkySouls2.ViewModels
                 else
                 {
                     _gameTickService.Unsubscribe(TargetTick);
+                    IsForceAttackEnabled = false;
+                    CurrentAttack = "";
                     _targetService.ToggleCurrentActHook(false);
                     _targetService.ToggleDistHook(false);
                     ShowAllResistances = false;
@@ -135,24 +138,49 @@ namespace SilkySouls2.ViewModels
             }
         }
 
-        private bool _isRepeatActEnabled;
+        private bool _isForceAttackEnabled;
 
-        public bool IsRepeatActEnabled
+        public bool IsForceAttackEnabled
         {
-            get => _isRepeatActEnabled;
+            get => _isForceAttackEnabled;
             set
             {
-                if (!SetProperty(ref _isRepeatActEnabled, value)) return;
-                _targetService.ToggleRepeatAct(_isRepeatActEnabled);
+                if (!SetProperty(ref _isForceAttackEnabled, value)) return;
+                _targetService.ToggleForceAttack(value);
+                if (value && SelectedAct != null) _targetService.SetForcedAct(SelectedAct.Id);
             }
         }
 
-        private int _lastAct;
+        private List<EnemyAct> _enemyActs = [];
 
-        public int LastAct
+        public List<EnemyAct> EnemyActs
         {
-            get => _lastAct;
-            set => SetProperty(ref _lastAct, value);
+            get => _enemyActs;
+            set => SetProperty(ref _enemyActs, value);
+        }
+
+        private EnemyAct _selectedAct;
+
+        public EnemyAct SelectedAct
+        {
+            get => _selectedAct;
+            set
+            {
+                if (!SetProperty(ref _selectedAct, value)) return;
+                OnPropertyChanged(nameof(HasSelectedAct));
+                if (value == null) IsForceAttackEnabled = false;
+                else if (IsForceAttackEnabled) _targetService.SetForcedAct(value.Id);
+            }
+        }
+
+        public bool HasSelectedAct => SelectedAct != null;
+
+        private string _currentAttack = "";
+
+        public string CurrentAttack
+        {
+            get => _currentAttack;
+            set => SetProperty(ref _currentAttack, value);
         }
 
         private float _dist;
@@ -492,7 +520,9 @@ namespace SilkySouls2.ViewModels
         {
             _gameTickService.Unsubscribe(TargetTick);
             IsFreezeHealthEnabled = false;
-            LastAct = 0;
+            IsForceAttackEnabled = false;
+            _currentTargetChrCtrl = 0;
+            CurrentAttack = "";
             AreOptionsEnabled = false;
         }
 
@@ -533,8 +563,8 @@ namespace SilkySouls2.ViewModels
             });
             _hotkeyManager.RegisterAction(HotkeyActions.TargetRepeatAct, () =>
             {
-                if (!IsValidTarget) return;
-                IsRepeatActEnabled = !IsRepeatActEnabled;
+                if (!IsValidTarget || !HasSelectedAct) return;
+                IsForceAttackEnabled = !IsForceAttackEnabled;
             });
         }
 
@@ -553,6 +583,7 @@ namespace SilkySouls2.ViewModels
                 TargetCurrentPoison = 0;
                 TargetCurrentToxic = 0;
                 Dist = 0;
+                CurrentAttack = "";
                 return;
             }
 
@@ -567,6 +598,9 @@ namespace SilkySouls2.ViewModels
                 IsDisableTargetAiEnabled = _targetService.IsAiDisabled(targetChrCtrl);
 
                 _currentTargetChrCtrl = targetChrCtrl;
+
+                SelectedAct = null;
+                EnemyActs = _targetService.GetEnemyActs();
 
                 (IsPoisonToxicImmune, IsBleedImmune) = _targetService.GetImmunities();
                 
@@ -589,7 +623,7 @@ namespace SilkySouls2.ViewModels
             }
 
             
-            LastAct = _targetService.GetLastAct();
+            CurrentAttack = _targetService.GetCurrentAttack();
             Dist = _targetService.GetDist();
 
             var targetState = _targetService.GetTargetState();

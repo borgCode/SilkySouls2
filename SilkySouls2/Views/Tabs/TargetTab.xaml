@@ -412,23 +412,28 @@
                         </CheckBox>
                     </Grid>
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                        <CheckBox x:Name="RepeatActCheckbox" Content="Repeat Last Act" Margin="10,0,0,0">
+                        <CheckBox x:Name="ForceAttackCheckbox" Content="Force Attack" VerticalAlignment="Center"
+                                  Margin="10,0,0,0">
                             <CheckBox.IsEnabled>
                                 <MultiBinding Converter="{StaticResource BooleanAndConverter}">
                                     <Binding Path="AreOptionsEnabled" />
                                     <Binding Path="IsValidTarget" />
+                                    <Binding Path="HasSelectedAct" />
                                 </MultiBinding>
                             </CheckBox.IsEnabled>
                             <CheckBox.IsChecked>
-                                <Binding Path="IsRepeatActEnabled" />
+                                <Binding Path="IsForceAttackEnabled" />
                             </CheckBox.IsChecked>
                         </CheckBox>
-                        <TextBlock Text="Last Act: " Margin="20,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding LastAct}" VerticalAlignment="Center" Width="20" TextAlignment="Right" />
+                        <ComboBox Width="100"
+                                  Margin="10,0,0,0"
+                                  ItemsSource="{Binding EnemyActs}"
+                                  SelectedItem="{Binding SelectedAct}"
+                                  DisplayMemberPath="Name" />
                         <Button Content="Defenses"
                                 IsEnabled="{Binding AreOptionsEnabled}"
                                 HorizontalAlignment="Right"
-                                Margin="50,0,0,0"
+                                Margin="20,0,0,0"
                               Click="OpenDefenseWindow"
                         />
                         <Button Content="Kill all except target"
@@ -437,6 +442,10 @@
                                 Margin="10,0,0,0"
                                 Command="{Binding KillAllExceptTargetCommand}"
                         />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                        <TextBlock Text="Current Attack: " Margin="10,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding CurrentAttack}" VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
                         <TextBlock Text="Dist: " Margin="10,0,0,0" VerticalAlignment="Center"

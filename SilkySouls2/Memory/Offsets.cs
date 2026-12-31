@@ -137,7 +137,7 @@ namespace SilkySouls2.Memory
                     
                     public static int CommandBuffer => PatchManager.Current.PatchVersion switch
                     {
-                        // Vanilla1_0_11 or Vanilla1_0_12 => 0x10,
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x20,
                         Scholar1_0_2 or Scholar1_0_3 => 0x40,
                         _ => 0x0
                     };
@@ -432,7 +432,7 @@ namespace SilkySouls2.Memory
             
             public static int ChrType => PatchManager.Current.PatchVersion switch
             {
-                // Vanilla1_0_11 or Vanilla1_0_12 => 0x24,
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x30,
                 Scholar1_0_2 or Scholar1_0_3 => 0x54,
                 _ => 0x0
             };
@@ -824,9 +824,23 @@ namespace SilkySouls2.Memory
 
         public static class ChrActionCtrl
         {
+            public static int BossActionCtrl => PatchManager.Current.PatchVersion switch
+            {
+                Vanilla1_0_11 or Vanilla1_0_12 => 0xF8,
+                Scholar1_0_2 or Scholar1_0_3 => 0x170,
+                _ => 0x0
+            };
+
+            public static int BossEnemyAttackCtrl => PatchManager.Current.PatchVersion switch
+            {
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x8,
+                Scholar1_0_2 or Scholar1_0_3 => 0x10,
+                _ => 0x0
+            };
+
             public static int EnemyAttackCtrl => PatchManager.Current.PatchVersion switch
             {
-                // Vanilla1_0_11 or Vanilla1_0_12 => 0x11C,
+                Vanilla1_0_11 or Vanilla1_0_12 => 0xF4,
                 Scholar1_0_2 or Scholar1_0_3 => 0x160,
                 _ => 0x0
             };
@@ -842,23 +856,75 @@ namespace SilkySouls2.Memory
         
         public static class EnemyAttackCtrl
         {
+            public static int ComboStep => PatchManager.Current.PatchVersion switch
+            {
+                Vanilla1_0_11 or Vanilla1_0_12 => 0xC,
+                Scholar1_0_2 or Scholar1_0_3 => 0x10,
+                _ => 0x0
+            };
+
+            public static int IsAttackPending => PatchManager.Current.PatchVersion switch
+            {
+                Vanilla1_0_11 or Vanilla1_0_12 => 0xF4,
+                Scholar1_0_2 or Scholar1_0_3 => 0xF8,
+                _ => 0x0
+            };
+
+            public static int IsAttackAnimActive => PatchManager.Current.PatchVersion switch
+            {
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x100,
+                Scholar1_0_2 or Scholar1_0_3 => 0x104,
+                _ => 0x0
+            };
+
+            public static class BehaviorParamsOffsets
+            {
+                private static readonly int[] VanillaActionParams = [0x4, 0x8, 0xC];
+                private static readonly int[] ScholarActionParams = [0x8, 0x10, 0x18];
+                private static readonly int[] EmptyActionParams = [];
+
+                public static int[] ActionParams => PatchManager.Current.PatchVersion switch
+                {
+                    Vanilla1_0_11 or Vanilla1_0_12 => VanillaActionParams,
+                    Scholar1_0_2 or Scholar1_0_3 => ScholarActionParams,
+                    _ => EmptyActionParams
+                };
+
+                public static int ComboParam => PatchManager.Current.PatchVersion switch
+                {
+                    Vanilla1_0_11 or Vanilla1_0_12 => 0x10,
+                    Scholar1_0_2 or Scholar1_0_3 => 0x20,
+                    _ => 0x0
+                };
+
+                public const int ActionsPerParam = 10;
+                public const int ActionSize = 0x58;
+                public const int ActionType = 0x1F;
+
+                public const int CombosPerParam = 7;
+                public const int ComboSize = 0xD8;
+                public const int ComboType = 0x7;
+
+                public const int UnusedType = 4;
+            }
+
             public static int ComboRoutes => PatchManager.Current.PatchVersion switch
             {
-                // Vanilla1_0_11 or Vanilla1_0_12 => 0x11C,
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x24,
                 Scholar1_0_2 or Scholar1_0_3 => 0x28,
                 _ => 0x0
             };
             
             public static int CurrentActionId => PatchManager.Current.PatchVersion switch
             {
-                // Vanilla1_0_11 or Vanilla1_0_12 => 0x11C,
+                Vanilla1_0_11 or Vanilla1_0_12 => 0xE8,
                 Scholar1_0_2 or Scholar1_0_3 => 0xEC,
                 _ => 0x0
             };
             
             public static int BehaviorParams => PatchManager.Current.PatchVersion switch
             {
-                // Vanilla1_0_11 or Vanilla1_0_12 => 0x11C,
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x130,
                 Scholar1_0_2 or Scholar1_0_3 => 0x140,
                 _ => 0x0
             };

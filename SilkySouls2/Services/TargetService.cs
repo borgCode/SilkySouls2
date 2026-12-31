@@ -19,6 +19,8 @@ namespace SilkySouls2.Services
         private readonly List<nint> _disabledEntities = new();
         private bool _disableTargetHookInstalled;
 
+        private const int FirstComboAct = 50;
+
         public void ToggleTargetHook(bool isEnabled)
         {
             var saveTargetPtrCode = CustomCodeOffsets.Base + CustomCodeOffsets.SaveLockedTarget;
@@ -73,9 +75,6 @@ namespace SilkySouls2.Services
         public Vector3 GetTargetPos() => chrCtrlService.GetPos(GetTargetChrCtrl());
         public void SetTargetSpeed(float value) => chrCtrlService.SetSpeed(GetTargetChrCtrl(), value);
         public float GetTargetSpeed() => chrCtrlService.GetSpeed(GetTargetChrCtrl());
-
-        public int GetLastAct() =>
-            memoryService.Read<int>(CustomCodeOffsets.Base + (int)CustomCodeOffsets.RepeatAct.AttackId);
 
         public (bool PoisonToxic, bool Bleed) GetImmunities()
         {
@@ -149,9 +148,53 @@ namespace SilkySouls2.Services
             hookManager.InstallHook(code, currentActOrigin, [0x89, 0x81, 0x5C, 0x02, 0x00, 0x00]);
         }
 
-        public void ToggleRepeatAct(bool isRepeatActEnabled) =>
-            memoryService.Write(CustomCodeOffsets.Base + (int)CustomCodeOffsets.RepeatAct.RepeatFlag,
-                isRepeatActEnabled);
+        public void ToggleForceAttack(bool isEnabled) =>
+            memoryService.Write(CustomCodeOffsets.Base + (int)CustomCodeOffsets.RepeatAct.RepeatFlag, isEnabled);
+
+        public void SetForcedAct(int act) =>
+            memoryService.Write(CustomCodeOffsets.Base + (int)CustomCodeOffsets.RepeatAct.AttackId, act);
+
+        public List<EnemyAct> GetEnemyActs()
+        {
+            var acts = new List<EnemyAct>();
+
+            var attackCtrl = GetEnemyAttackCtrl(GetTargetChrCtrl());
+            if (attackCtrl == 0) return acts;
+
+            var behaviorParams = attackCtrl + EnemyAttackCtrl.BehaviorParams;
+            var actionParams = EnemyAttackCtrl.BehaviorParamsOffsets.ActionParams;
+
+            for (var i = 0; i < actionParams.Length; i++)
+            {
+                AddUsedActs(acts, behaviorParams + actionParams[i],
+                    i * EnemyAttackCtrl.BehaviorParamsOffsets.ActionsPerParam,
+                    EnemyAttackCtrl.BehaviorParamsOffsets.ActionsPerParam,
+                    EnemyAttackCtrl.BehaviorParamsOffsets.ActionSize,
+                    EnemyAttackCtrl.BehaviorParamsOffsets.ActionType, false);
+            }
+
+            AddUsedActs(acts, behaviorParams + EnemyAttackCtrl.BehaviorParamsOffsets.ComboParam,
+                FirstComboAct,
+                EnemyAttackCtrl.BehaviorParamsOffsets.CombosPerParam,
+                EnemyAttackCtrl.BehaviorParamsOffsets.ComboSize,
+                EnemyAttackCtrl.BehaviorParamsOffsets.ComboType, true);
+
+            return acts;
+        }
+
+        private void AddUsedActs(List<EnemyAct> acts, nint paramPtr, int firstAct, int count, int size,
+            int typeOffset, bool isCombo)
+        {
+            var param = memoryService.ReadPointer(paramPtr);
+            if (param == 0) return;
+
+            var bytes = memoryService.ReadBytes(param, count * size);
+            for (var i = 0; i < count; i++)
+            {
+                if (bytes[i * size + typeOffset] == EnemyAttackCtrl.BehaviorParamsOffsets.UnusedType) continue;
+                acts.Add(new EnemyAct(firstAct + i, isCombo));
+            }
+        }
 
         public void ClearLockedTarget()
         {
@@ -402,18 +445,49 @@ namespace SilkySouls2.Services
             }
         }
 
-        public ChrAttackState GetAttackState()
+        public string GetCurrentAttack()
         {
-            var act = memoryService.Read<int>(CustomCodeOffsets.Base + (int)CustomCodeOffsets.RepeatAct.AttackId);
-            
-            switch (act)
+            var chrCtrl = GetTargetChrCtrl();
+            var attackCtrl = GetEnemyAttackCtrl(chrCtrl);
+            if (attackCtrl == 0) return "";
+
+            var block = new MemoryBlock(memoryService.ReadBytes(attackCtrl, EnemyAttackCtrl.IsAttackAnimActive + 1));
+
+            var isAttacking = block.Get<byte>(EnemyAttackCtrl.IsAttackPending) != 0
+                              || block.Get<byte>(EnemyAttackCtrl.IsAttackAnimActive) != 0;
+            if (!isAttacking) return "";
+
+            var attack = block.Get<int>(EnemyAttackCtrl.CurrentActionId);
+            var step = block.Get<int>(EnemyAttackCtrl.ComboStep);
+            var isCombo = block.Get<int>(EnemyAttackCtrl.ComboRoutes) != 0 || step > 0;
+            if (!isCombo) return $"{attack}";
+
+            var act = FirstComboAct + GetLastComboIndex(chrCtrl);
+            return step < 0 ? $"{act} (combo)" : $"{act} (combo, step {step + 1})";
+        }
+
+        private int GetLastComboIndex(nint chrCtrl)
+        {
+            var commandBuffer = memoryService.ReadPointer(
+                GetChrAi(chrCtrl) + GameManagerImp.AiManagerOffsets.ChrAi.CommandBuffer);
+            return memoryService.Read<int>(
+                commandBuffer + GameManagerImp.AiManagerOffsets.CommandBufferOffsets.ComboActionId);
+        }
+
+        private nint GetEnemyAttackCtrl(nint chrCtrl)
+        {
+            if (chrCtrl == 0) return 0;
+
+            switch ((ChrType)memoryService.Read<byte>(chrCtrl + ChrCtrl.ChrType))
             {
-                case >= 0x32 and <= 0x38:
-                    return new ChrAttackState(act - 0x32, ChrAttackActionType.ComboAttack);
-                case 30 or 31:
-                    return new ChrAttackState(act, ChrAttackActionType.LadderAttack);
+                case ChrType.Boss:
+                    return memoryService.FollowPointers(chrCtrl,
+                        [ChrCtrl.ChrActionCtrl, ChrActionCtrl.BossActionCtrl, ChrActionCtrl.BossEnemyAttackCtrl], true);
+                case >= ChrType.Dummy and <= ChrType.StandardEnemy:
+                    return memoryService.FollowPointers(chrCtrl,
+                        [ChrCtrl.ChrActionCtrl, ChrActionCtrl.EnemyAttackCtrl], true);
                 default:
-                    return new ChrAttackState(act, ChrAttackActionType.Attack);
+                    return 0;
             }
         }
     }

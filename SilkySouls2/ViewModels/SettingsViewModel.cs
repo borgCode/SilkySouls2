@@ -71,7 +71,7 @@ namespace SilkySouls2.ViewModels
                 new("Disable Target AI", HotkeyActions.DisableTargetAi),
                 new("Increase Target Speed", HotkeyActions.IncreaseTargetSpeed),
                 new("Decrease Target Speed", HotkeyActions.DecreaseTargetSpeed),
-                new("Repeat Act", HotkeyActions.TargetRepeatAct),
+                new("Force Attack", HotkeyActions.TargetRepeatAct),
                 
             ];
             

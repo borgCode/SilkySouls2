@@ -1,5 +1,6 @@
 //
 
+using System.Collections.Generic;
 using System.Numerics;
 using SilkySouls2.Models;
 using SilkySouls2.Models.Target;
@@ -14,10 +15,11 @@ namespace SilkySouls2.Interfaces
         void SetTargetHp(int health);
         nint GetTargetChrCtrl();
         Vector3 GetTargetPos();
-        int GetLastAct();
         (bool PoisonToxic, bool Bleed) GetImmunities();
         void ToggleCurrentActHook(bool isEnabled);
-        void ToggleRepeatAct(bool isRepeatActEnabled);
+        void ToggleForceAttack(bool isEnabled);
+        void SetForcedAct(int act);
+        List<EnemyAct> GetEnemyActs();
         void SetTargetSpeed(float value);
         float GetTargetSpeed();
         void ClearLockedTarget();
@@ -32,6 +34,6 @@ namespace SilkySouls2.Interfaces
         void ToggleDistHook(bool isEnabled);
         float GetDist();
         void KillAllExceptTarget();
-        ChrAttackState GetAttackState();
+        string GetCurrentAttack();
     }
 }

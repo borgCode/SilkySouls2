@@ -23,6 +23,13 @@ namespace SilkySouls2.Memory
                 _ => 0x0
             };
 
+            public static int EnemyGeneratorManager => PatchManager.Current.PatchVersion switch
+            {
+                Vanilla1_0_11 or Vanilla1_0_12 => 0x2C,
+                Scholar1_0_2 or Scholar1_0_3 => 0x40,
+                _ => 0x0
+            };
+
             public static int EventManager => PatchManager.Current.PatchVersion switch
             {
                 Vanilla1_0_11 or Vanilla1_0_12 => 0x44,
@@ -153,6 +160,69 @@ namespace SilkySouls2.Memory
                     Scholar1_0_2 or Scholar1_0_3 => [0x1C0, 0xB0, 0x10],
                     _ => []
                 };
+            }
+
+            public static class EnemyGeneratorManagerOffsets
+            {
+                public const int AreaCtrlCount = 42;
+
+                public static int AreaCtrls => PatchManager.Current.PatchVersion switch
+                {
+                    Vanilla1_0_11 or Vanilla1_0_12 => 0xC4,
+                    Scholar1_0_2 or Scholar1_0_3 => 0x170,
+                    _ => 0x0
+                };
+
+                public static class AreaCtrl
+                {
+                    public static int GeneratorList => PatchManager.Current.PatchVersion switch
+                    {
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x10,
+                        Scholar1_0_2 or Scholar1_0_3 => 0x20,
+                        _ => 0x0
+                    };
+
+                    public static int GeneratorCount => PatchManager.Current.PatchVersion switch
+                    {
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x14,
+                        Scholar1_0_2 or Scholar1_0_3 => 0x28,
+                        _ => 0x0
+                    };
+
+                    public static int MapId => PatchManager.Current.PatchVersion switch
+                    {
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x1C,
+                        Scholar1_0_2 or Scholar1_0_3 => 0x30,
+                        _ => 0x0
+                    };
+                }
+
+                public static class GeneratorCtrl
+                {
+                    public static int GeneratorParam => PatchManager.Current.PatchVersion switch
+                    {
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x3C,
+                        Scholar1_0_2 or Scholar1_0_3 => 0x58,
+                        _ => 0x0
+                    };
+
+                    public static int GeneratorRegistParam => PatchManager.Current.PatchVersion switch
+                    {
+                        Vanilla1_0_11 or Vanilla1_0_12 => 0x40,
+                        Scholar1_0_2 or Scholar1_0_3 => 0x60,
+                        _ => 0x0
+                    };
+                }
+
+                public static class GeneratorParam
+                {
+                    public const int StopCondition1 = 0x1D;
+                }
+
+                public static class GeneratorRegistParam
+                {
+                    public const int EnemyId = 0x0;
+                }
             }
 
             public static class EventManagerOffsets

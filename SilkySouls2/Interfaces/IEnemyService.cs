@@ -8,5 +8,6 @@ namespace SilkySouls2.Interfaces
         void UpdateForlornIndex(int selectedForlornIndex);
         void ToggleDisableAi(bool isAllDisableAiEnabled);
         void ToggleElanaSummons(bool isElanaSummonsEnabled, int rngVal = 0);
+        void ToggleNoFrejaSpiders(bool isNoFrejaSpidersEnabled);
     }
 }

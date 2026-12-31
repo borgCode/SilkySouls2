@@ -34,6 +34,7 @@ namespace SilkySouls2.ViewModels
             stateService.Subscribe(State.Loaded, OnGameLoaded);
             stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
             stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+            stateService.Subscribe(State.AreaChanged, OnAreaChanged);
 
             RegisterHotkeys();
 
@@ -140,6 +141,20 @@ namespace SilkySouls2.ViewModels
                 }
             }
         }
+        private bool _isNoFrejaSpidersEnabled;
+
+        public bool IsNoFrejaSpidersEnabled
+        {
+            get => _isNoFrejaSpidersEnabled;
+            set
+            {
+                if (SetProperty(ref _isNoFrejaSpidersEnabled, value) && AreOptionsEnabled)
+                {
+                    _enemyService.ToggleNoFrejaSpiders(_isNoFrejaSpidersEnabled);
+                }
+            }
+        }
+
         private bool _isMadWarriorSpawnEnabled;
         public bool IsMadWarriorSpawnEnabled
         {
@@ -310,9 +325,16 @@ namespace SilkySouls2.ViewModels
             if (IsPigSummonsEnabled) _enemyService.ToggleElanaSummons(IsPigSummonsEnabled);
             if (IsSkellySummonsEnabled) _enemyService.ToggleElanaSummons(_isSkellySummonsEnabled, 0x5);
             if (IsVelstadtSummonEnabled) _enemyService.ToggleElanaSummons(_isVelstadtSummonEnabled, 0x62);
+            if (IsNoFrejaSpidersEnabled) _enemyService.ToggleNoFrejaSpiders(true);
             if (IsMadWarriorSpawnEnabled) UpdateMadWarriorStatus();
         }
         
+        private void OnAreaChanged(object[] args)
+        {
+            if (!AreOptionsEnabled || !IsNoFrejaSpidersEnabled) return;
+            if ((int)args[0] == Area.BrightstoneCove.MapId) _enemyService.ToggleNoFrejaSpiders(true);
+        }
+
         private void OnGameNotLoaded()
         {
             AreOptionsEnabled = false;

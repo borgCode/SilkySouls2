@@ -1,5 +1,6 @@
 using System;
 using SilkySouls2.enums;
+using SilkySouls2.GameIds;
 using SilkySouls2.Interfaces;
 using SilkySouls2.Memory;
 using SilkySouls2.Utilities;
@@ -9,6 +10,10 @@ namespace SilkySouls2.Services
 {
     public class EnemyService(IMemoryService memoryService, HookManager hookManager) : IEnemyService
     {
+        private const int FrejaSpiderEnemyId = 203002;
+        private const byte ConditionNever = 0;
+        private const byte ConditionAlways = 1;
+
         public void ToggleForlornSpawn(bool isGuaranteedSpawnEnabled, int funcId = 0, int currentSelected = 0)
         {
             var esdFuncIdLoc = CustomCodeOffsets.Base + (int)CustomCodeOffsets.Forlorn.EsdFuncId;
@@ -70,6 +75,60 @@ namespace SilkySouls2.Services
             {
                 hookManager.UninstallHook(code);
             }
+        }
+
+        public void ToggleNoFrejaSpiders(bool isNoFrejaSpidersEnabled)
+        {
+            var areaCtrl = GetGeneratorAreaCtrl(Area.BrightstoneCove.MapId);
+            if (areaCtrl == 0) return;
+
+            var generatorList = memoryService.ReadPointer(
+                areaCtrl + GameManagerImp.EnemyGeneratorManagerOffsets.AreaCtrl.GeneratorList);
+            if (generatorList == 0) return;
+
+            var count = memoryService.Read<int>(
+                areaCtrl + GameManagerImp.EnemyGeneratorManagerOffsets.AreaCtrl.GeneratorCount);
+            var stopCondition = isNoFrejaSpidersEnabled ? ConditionAlways : ConditionNever;
+
+            for (var i = 0; i < count; i++)
+            {
+                var generator = memoryService.ReadPointer(generatorList + i * PointerSize);
+                if (generator == 0) continue;
+
+                var registParam = memoryService.ReadPointer(
+                    generator + GameManagerImp.EnemyGeneratorManagerOffsets.GeneratorCtrl.GeneratorRegistParam);
+                var enemyId = memoryService.Read<int>(
+                    registParam + GameManagerImp.EnemyGeneratorManagerOffsets.GeneratorRegistParam.EnemyId);
+                if (enemyId != FrejaSpiderEnemyId) continue;
+
+                var generatorParam = memoryService.ReadPointer(
+                    generator + GameManagerImp.EnemyGeneratorManagerOffsets.GeneratorCtrl.GeneratorParam);
+                memoryService.Write(
+                    generatorParam + GameManagerImp.EnemyGeneratorManagerOffsets.GeneratorParam.StopCondition1,
+                    stopCondition);
+            }
+        }
+
+        private static int PointerSize => PatchManager.IsScholar() ? 8 : 4;
+
+        private nint GetGeneratorAreaCtrl(int mapId)
+        {
+            var gameManagerImp = memoryService.ReadPointer(GameManagerImp.Base);
+            if (gameManagerImp == 0) return 0;
+
+            var generatorManager = memoryService.ReadPointer(gameManagerImp + GameManagerImp.EnemyGeneratorManager);
+            if (generatorManager == 0) return 0;
+
+            for (var i = 0; i < GameManagerImp.EnemyGeneratorManagerOffsets.AreaCtrlCount; i++)
+            {
+                var areaCtrl = memoryService.ReadPointer(
+                    generatorManager + GameManagerImp.EnemyGeneratorManagerOffsets.AreaCtrls + i * PointerSize);
+                if (areaCtrl == 0) continue;
+                if (memoryService.Read<int>(areaCtrl + GameManagerImp.EnemyGeneratorManagerOffsets.AreaCtrl.MapId) == mapId)
+                    return areaCtrl;
+            }
+
+            return 0;
         }
 
         private void ScholarElanaSummon(IntPtr code, int rngVal)
